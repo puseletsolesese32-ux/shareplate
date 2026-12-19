@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../donations/presentation/donate_food_screen.dart';
+
 class RoleSelectionScreen extends StatelessWidget {
   const RoleSelectionScreen({super.key});
 
@@ -20,7 +22,12 @@ class RoleSelectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 32),
             ElevatedButton.icon(
-              onPressed: () {},
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DonateFoodScreen()),
+                );
+              },
               icon: const Icon(Icons.volunteer_activism),
               label: const Text('I want to donate food'),
             ),
