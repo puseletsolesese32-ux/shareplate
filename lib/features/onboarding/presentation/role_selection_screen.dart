@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../donations/presentation/donate_food_screen.dart';
+import '../../food_discovery/presentation/food_discovery_screen.dart';
 
 class RoleSelectionScreen extends StatelessWidget {
   const RoleSelectionScreen({super.key});
@@ -33,7 +34,14 @@ class RoleSelectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
-              onPressed: () {},
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const FoodDiscoveryScreen(),
+                  ),
+                );
+              },
               icon: const Icon(Icons.restaurant),
               label: const Text('I need food'),
             ),
