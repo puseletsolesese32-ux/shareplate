@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'add_donation_screen.dart';
 import '../../../core/theme/app_theme.dart';
 
 class DonateFoodScreen extends StatelessWidget {
@@ -40,8 +40,11 @@ class DonateFoodScreen extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Donation form coming soon!')),
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AddDonationScreen(),
+                    ),
                   );
                 },
                 icon: const Icon(Icons.add),
