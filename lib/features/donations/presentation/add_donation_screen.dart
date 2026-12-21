@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../data/models/donation_model.dart';
+import '../data/services/donation_storage_service.dart';
 
 class AddDonationScreen extends StatefulWidget {
   const AddDonationScreen({super.key});
@@ -17,7 +19,10 @@ class _AddDonationScreenState extends State<AddDonationScreen> {
   final _quantityController = TextEditingController();
   final _locationController = TextEditingController();
 
+  final DonationStorageService _storageService = DonationStorageService();
+
   DateTime? _availableUntil;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -36,14 +41,14 @@ class _AddDonationScreenState extends State<AddDonationScreen> {
       lastDate: DateTime.now().add(const Duration(days: 30)),
     );
 
-    if (selectedDate != null) {
+    if (selectedDate != null && mounted) {
       setState(() {
         _availableUntil = selectedDate;
       });
     }
   }
 
-  void _submitDonation() {
+  Future<void> _submitDonation() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -55,9 +60,42 @@ class _AddDonationScreenState extends State<AddDonationScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Donation details captured successfully!')),
-    );
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final donation = DonationModel(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        foodName: _foodNameController.text.trim(),
+        description: _descriptionController.text.trim(),
+        quantity: _quantityController.text.trim(),
+        location: _locationController.text.trim(),
+        availableUntil: _availableUntil!,
+      );
+
+      await _storageService.saveDonation(donation);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Donation saved successfully!')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save donation. Please try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
   }
 
   @override
@@ -150,7 +188,7 @@ class _AddDonationScreenState extends State<AddDonationScreen> {
               const SizedBox(height: 16),
 
               OutlinedButton.icon(
-                onPressed: _selectDate,
+                onPressed: _isSaving ? null : _selectDate,
                 icon: const Icon(Icons.calendar_today),
                 label: Text(
                   _availableUntil == null
@@ -164,9 +202,15 @@ class _AddDonationScreenState extends State<AddDonationScreen> {
               const SizedBox(height: 24),
 
               ElevatedButton.icon(
-                onPressed: _submitDonation,
-                icon: const Icon(Icons.check),
-                label: const Text('Submit Donation'),
+                onPressed: _isSaving ? null : _submitDonation,
+                icon: _isSaving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.check),
+                label: Text(_isSaving ? 'Saving...' : 'Submit Donation'),
               ),
             ],
           ),
